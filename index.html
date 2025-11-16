@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Torneo de Clash Royale</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: url('https://i.imgur.com/7bKQ9ZC.jpeg');
+      background-size: cover;
+      background-attachment: fixed;
+      font-family: Arial, sans-serif;
+      color: #fff;
+    }
+    h1 {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 40px;
+      text-shadow: 3px 3px #000;
+    }
+    .container {
+      width: 90%;
+      max-width: 900px;
+      margin: auto;
+      background: rgba(0,0,0,0.6);
+      padding: 20px;
+      border-radius: 15px;
+      margin-bottom: 40px;
+    }
+    input, button {
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      margin: 5px;
+    }
+    button {
+      background: #1e90ff;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .card {
+      background: rgba(255,255,255,0.1);
+      padding: 15px;
+      border: 2px solid gold;
+      margin-top: 10px;
+      border-radius: 12px;
+    }
+    .jornada {
+      background: rgba(0,0,0,0.5);
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      border-left: 5px solid gold;
+    }
+  </style>
+</head>
+<body>
+  <h1>Torneo de Clash Royale</h1>
+
+  <div class="container">
+    <h2>Agregar equipos</h2>
+    <input id="equipoInput" placeholder="Nombre del equipo" />
+    <button onclick="agregarEquipo()">Agregar</button>
+
+    <div id="listaEquipos" class="card"></div>
+
+    <button onclick="generarCalendario()" style="background: gold; color:black; margin-top:15px;">Generar Calendario</button>
+  </div>
+
+  <div class="container">
+    <h2>Calendario de Jornadas</h2>
+    <div id="jornadas"></div>
+  </div>
+
+<script>
+let equipos = [];
+
+function agregarEquipo() {
+  const input = document.getElementById("equipoInput");
+  if (input.value.trim() === "") return;
+  equipos.push(input.value.trim());
+  input.value = "";
+  mostrarEquipos();
+}
+
+function mostrarEquipos() {
+  const div = document.getElementById("listaEquipos");
+  div.innerHTML = equipos.map(e => `<p>⚔️ ${e}</p>`).join("");
+}
+
+// --- GENERADOR DE CALENDARIO POR JORNADAS ---
+function generateCalendarioPorJornadas(equipos) {
+  let lista = [...equipos];
+  if (lista.length % 2 !== 0) lista.push("DESCANSA");
+
+  const N = lista.length;
+  const jornadas = [];
+  const totalJornadas = N - 1;
+
+  for (let j = 0; j < totalJornadas; j++) {
+    let jornada = [];
+
+    for (let i = 0; i < N / 2; i++) {
+      const local = lista[i];
+      const visita = lista[N - 1 - i];
+
+      if (local !== "DESCANSA" && visita !== "DESCANSA") {
+        jornada.push({ local, visita });
+      }
+    }
+
+    jornadas.push({ numero: j + 1, partidos: jornada });
+
+    // Rotación tipo Round Robin
+    const fijo = lista[0];
+    const rotables = lista.slice(1);
+    rotables.unshift(rotables.pop());
+    lista = [fijo, ...rotables];
+  }
+
+  return jornadas;
+}
+
+function generarCalendario() {
+  if (equipos.length < 2) return alert("Agrega al menos 2 equipos");
+
+  const jornadas = generateCalendarioPorJornadas(equipos);
+  const cont = document.getElementById("jornadas");
+  cont.innerHTML = "";
+
+  jornadas.forEach(j => {
+    const div = document.createElement("div");
+    div.className = "jornada";
+    div.innerHTML = `<h3>Jornada ${j.numero}</h3>` +
+      j.partidos.map(p => `<p>${p.local} ⚔️ ${p.visita}</p>`).join("");
+
+    cont.appendChild(div);
+  });
+}
+</script>
+
+</body>
+</html>
